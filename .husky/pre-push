@@ -5,7 +5,12 @@ import process from 'node:process'
 
 const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const result = spawnSync(npmCommand, ['run', 'check'], {
+  shell: process.platform === 'win32',
   stdio: 'inherit',
 })
+
+if (result.error) {
+  console.error(`Unable to run the quality gate: ${result.error.message}`)
+}
 
 process.exit(result.status ?? 1)
