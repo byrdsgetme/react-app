@@ -1,1 +1,11 @@
-npm run check
+#!/usr/bin/env node
+
+import { spawnSync } from 'node:child_process'
+import process from 'node:process'
+
+const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm'
+const result = spawnSync(npmCommand, ['run', 'check'], {
+  stdio: 'inherit',
+})
+
+process.exit(result.status ?? 1)

@@ -11,10 +11,10 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test",
+    "test:e2e": "node scripts/run-e2e.mjs",
     "check:fast": "npm run lint && npm run test:run && npm run build",
     "check": "npm run lint && npm run test:coverage && npm run build && npm run test:e2e",
-    "prepare": "husky"
+    "prepare": "husky && git config core.hooksPath .husky"
   },
   "dependencies": {
     "bootstrap": "^5.3.8",
