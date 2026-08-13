@@ -1,23 +1,50 @@
 # Do & Enjoy
 
-Do & Enjoy is a playful, browser-local tracker for everyday tasks and things you
-want to enjoy. Break an idea into checklist steps, watch its progress update, or
-keep it simple with a single complete/reopen action.
+Do & Enjoy is an installable, offline-first tracker for everyday tasks and
+things you want to enjoy. Break an idea into checklist steps, watch its progress
+update, or keep it simple with a single complete/reopen action.
+
+Live app: [https://byrdsgetme.github.io/react-app/](https://byrdsgetme.github.io/react-app/)
 
 ![Do & Enjoy dashboard](docs/app-overview.png)
 
 ## Features
 
 - Create, edit, and delete Task or Fun items.
-- Add and remove checklist steps.
-- Derive Todo, In progress, and Completed status from checklist progress.
+- Add and remove checklist steps with calculated status and progress.
 - Filter the shared dashboard by type and status.
-- Persist data in `localStorage` without an account or backend.
+- Install from Chrome or Edge on Windows and Chrome on Android.
+- Open, view, and edit the app without an internet connection after the first load.
+- Export a versioned JSON backup and import it on another device.
+- Receive a prompt before reloading when a new app version is available.
 - Use an accessible, responsive Bootstrap interface on desktop and mobile.
 
-Data is stored only in the current browser under `do-and-enjoy.items.v1`.
-Clearing browser storage removes it permanently, and it does not sync across
-devices.
+## Install and use offline
+
+Open the live app once while online. On Windows, use the install icon in the
+Chrome or Edge address bar or the app's **Install app** button. On Android,
+open the browser menu and choose **Install app** or **Add to Home screen**.
+
+The service worker caches the complete application shell during the first
+visit. After it reports **Ready to work offline**, the installed app can start
+without a network connection. GitHub Pages is only used for the initial files
+and future updates; there is no application server or account.
+
+When an update is available, choose **Reload** after finishing any open form, or
+choose **Later**. The app never reloads automatically.
+
+## Data and backups
+
+Items are stored in `localStorage` under `do-and-enjoy.items.v1`. An installed
+app and an ordinary tab in the same browser profile share that data. Localhost,
+other browser profiles, other browsers, and other devices have separate
+storage. Clearing site data removes the local list.
+
+Use **Export backup** to download
+`do-and-enjoy-backup-YYYY-MM-DD.json`. Use **Import backup** on another device,
+review the item count, and confirm replacement. Import validates the backup
+format and all tracker items before changing local data. Importing an empty
+valid backup clears the current list only after confirmation.
 
 ## Development
 
@@ -27,7 +54,7 @@ Requirements:
 - npm
 - Git
 
-Install dependencies and the Chromium test runtime:
+Install dependencies and Chromium:
 
 ```powershell
 npm ci
@@ -40,7 +67,8 @@ Start the development server:
 npm run dev
 ```
 
-Useful commands:
+Service workers are intentionally disabled during normal Vite development.
+Use the production PWA test or Pages build to exercise offline behavior.
 
 | Command | Purpose |
 | --- | --- |
@@ -48,31 +76,28 @@ Useful commands:
 | `npm test` | Run Vitest in watch mode. |
 | `npm run test:run` | Run unit and component tests once. |
 | `npm run test:coverage` | Run tests with enforced coverage thresholds. |
-| `npm run test:e2e` | Start Vite and run the Chromium journeys. |
-| `npm run build` | Type-check and create a production build. |
+| `npm run test:e2e` | Run the standard Chromium user journeys. |
+| `npm run test:pwa` | Build and verify manifest, service worker, and offline use. |
+| `npm run build` | Type-check and build for the root path. |
+| `npm run build:pages` | Build with the `/react-app/` Pages base path. |
 | `npm run check:fast` | Run lint, Vitest, and build. |
-| `npm run check` | Run the complete local quality gate. |
+| `npm run check` | Run the complete local and PWA quality gate. |
 
-## Architecture
+## Architecture and delivery
 
-- `src/domain` contains the typed model, validation, and pure derived logic.
-- `src/state` contains the immutable tracker reducer and actions.
-- `src/storage` is the defensive, versioned `localStorage` boundary.
-- `src/components` contains accessible presentation and modal components.
-- `e2e` contains complete browser journeys; `src/**/*.test.*` contains Vitest
-  unit and component coverage.
+- `src/domain` and `src/state` contain the model, derived logic, and reducer.
+- `src/storage` protects the versioned local-storage boundary.
+- `src/backup` owns the public backup envelope, parser, and serializer.
+- `src/pwa` owns installation, connectivity, and update presentation.
+- Vitest covers pure and rendered behavior; Playwright covers normal and built
+  offline browser journeys.
 
-Status and progress are never persisted. They are calculated from checklist
-completion, which prevents stored state from becoming inconsistent. Core domain
-and reducer files require 100% coverage; all runtime code requires at least 80%
-for statements, branches, functions, and lines.
+Status and progress are derived rather than persisted. Core tracker, reducer,
+and backup logic require 100% coverage; all runtime code requires at least 80%.
 
-## Git workflow
+GitHub Actions runs `npm ci`, Chromium installation, and `npm run check` for
+pull requests and `main`. A successful push to `main` builds and deploys the
+static Pages artifact. Husky runs the same complete gate before every push.
 
-`main` is the stable branch. New work uses a short-lived
-`codex/<feature-name>` branch and Conventional Commit messages such as `feat:`,
-`test:`, `fix:`, `docs:`, and `chore:`.
-
-Before pushing, the Husky pre-push hook runs `npm run check`. Do not bypass a
-failed hook to publish broken code. Open a draft pull request, record the test
-results, review the diff, and merge only after the complete local gate passes.
+Use short-lived `codex/<feature-name>` branches and Conventional Commits. Merge
+through a pull request only; never bypass a failing pre-push hook.

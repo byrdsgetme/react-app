@@ -16,6 +16,9 @@
 - [ ] `npm run test:coverage`
 - [ ] `npm run build`
 - [ ] `npm run test:e2e`
+- [ ] `npm run test:pwa`
+- [ ] `npm run build:pages`
 - [ ] Desktop behavior checked
 - [ ] Mobile behavior checked
+- [ ] Offline behavior checked
 - [ ] No unrelated files are included
