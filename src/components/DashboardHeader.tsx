@@ -1,4 +1,5 @@
 import { getStatus, type TrackerItem } from '../domain/tracker'
+import PwaControls from '../pwa/PwaControls'
 
 interface DashboardHeaderProps {
   items: TrackerItem[]
@@ -14,11 +15,12 @@ function DashboardHeader({ items, onCreate }: DashboardHeaderProps) {
   return (
     <header className="hero-section">
       <div className="container hero-content">
-        <div className="brand-row">
-          <span className="brand-mark" aria-hidden="true">
-            ✓
-          </span>
-          <span className="brand-name">Do &amp; Enjoy</span>
+        <div className="brand-toolbar">
+          <div className="brand-row">
+            <span className="brand-mark" aria-hidden="true">&#10003;</span>
+            <span className="brand-name">Do &amp; Enjoy</span>
+          </div>
+          <PwaControls />
         </div>
 
         <div className="row align-items-end g-4">
@@ -34,24 +36,15 @@ function DashboardHeader({ items, onCreate }: DashboardHeaderProps) {
           </div>
           <div className="col-lg-4 d-lg-flex justify-content-lg-end">
             <button className="btn btn-light btn-lg create-button" onClick={onCreate}>
-              <span aria-hidden="true">＋</span> Add something
+              <span aria-hidden="true">+</span> Add something
             </button>
           </div>
         </div>
 
         <div className="summary-row" aria-label="Item summary">
-          <div>
-            <strong>{items.length}</strong>
-            <span>Total</span>
-          </div>
-          <div>
-            <strong>{inProgress}</strong>
-            <span>In progress</span>
-          </div>
-          <div>
-            <strong>{completed}</strong>
-            <span>Completed</span>
-          </div>
+          <div><strong>{items.length}</strong><span>Total</span></div>
+          <div><strong>{inProgress}</strong><span>In progress</span></div>
+          <div><strong>{completed}</strong><span>Completed</span></div>
         </div>
       </div>
     </header>

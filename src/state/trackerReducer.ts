@@ -6,6 +6,7 @@ import {
 
 export type TrackerAction =
   | { type: 'create'; item: TrackerItem }
+  | { type: 'replace'; items: TrackerItem[] }
   | { type: 'update'; id: string; draft: TrackerDraft; updatedAt: string }
   | { type: 'delete'; id: string }
   | { type: 'toggle-step'; itemId: string; stepId: string; updatedAt: string }
@@ -16,6 +17,9 @@ export function trackerReducer(
   action: TrackerAction,
 ): TrackerItem[] {
   switch (action.type) {
+    case 'replace':
+      return action.items
+
     case 'create':
       return [action.item, ...state]
 

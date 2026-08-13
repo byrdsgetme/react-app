@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useReducer, useState } from 'react'
 
 import './App.css'
+import BackupControls from './components/BackupControls'
 import ConfirmModal from './components/ConfirmModal'
 import DashboardHeader from './components/DashboardHeader'
 import EmptyState from './components/EmptyState'
 import FilterBar from './components/FilterBar'
 import TrackerCard from './components/TrackerCard'
 import TrackerModal from './components/TrackerModal'
+import PwaUpdatePrompt from './pwa/PwaUpdatePrompt'
 import {
   createTrackerItem,
   getStatus,
@@ -114,6 +116,13 @@ function App() {
           }}
         />
 
+        <BackupControls
+          items={items}
+          onImport={(importedItems) =>
+            dispatch({ type: 'replace', items: importedItems })
+          }
+        />
+
         {filteredItems.length > 0 ? (
           <div className="row g-4" aria-live="polite">
             {filteredItems.map((item) => (
@@ -149,6 +158,8 @@ function App() {
           onConfirm={confirmDelete}
         />
       )}
+
+      <PwaUpdatePrompt />
     </main>
   )
 }

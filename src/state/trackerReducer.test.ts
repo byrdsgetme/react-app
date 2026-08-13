@@ -25,6 +25,13 @@ const second: TrackerItem = {
 }
 
 describe('trackerReducer', () => {
+  it('replaces the complete state for a validated import', () => {
+    const imported = [second]
+    expect(trackerReducer([first], { type: 'replace', items: imported })).toBe(
+      imported,
+    )
+  })
+
   it('prepends a created item', () => {
     expect(trackerReducer([first], { type: 'create', item: second })).toEqual([
       second,
